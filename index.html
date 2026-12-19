@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NH3 POISONE - 5/5 Target Lock Simulator</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #0b1220;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .panel {
+      width: 100%;
+      max-width: 560px;
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    h1 { margin: 0; font-size: 22px; color: #38bdf8; letter-spacing: 1px; }
+    .note { margin: 4px 0 16px; font-size: 12px; color: #94a3b8; }
+    .power-btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .power-off { background: #334155; color: #cbd5e1; }
+    .power-on { background: #10b981; color: #052e16; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 520px) { .grid2 { grid-template-columns: 1fr; } }
+    .slot-box {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .slot-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: #38bdf8;
+      margin-bottom: 8px;
+    }
+    .add-row { display: flex; gap: 6px; }
+    input[type="text"], input[type="email"] {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0b1220;
+      color: #f8fafc;
+      font-size: 13px;
+    }
+    .add-btn {
+      padding: 0 12px;
+      border: none;
+      border-radius: 8px;
+      background: #0284c7;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .add-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+    .chip button {
+      border: none;
+      background: transparent;
+      color: #f87171;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+    }
+    .box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+    }
+    .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 14px; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .off { background: #1e293b; color: #94a3b8; }
+    .free { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .frozen { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    .ignore { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    input[type="range"] { width: 100%; accent-color: #38bdf8; }
+    .log {
+      margin-top: 12px;
+      font-size: 12px;
+      color: #94a3b8;
+      background: #0b1220;
+      border-radius: 10px;
+      padding: 10px 12px;
+      max-height: 110px;
+      overflow-y: auto;
+      line-height: 1.5;
+    }
+    .reset-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background: #334155;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <div class="header">
+      <h1>NH3 POISONE</h1>
+      <button id="powerBtn" class="power-btn power-off" type="button">SYSTEM: OFF</button>
+    </div>
+    <p class="note">Safe local simulation • Max 5/5 slots • Fixed 200m zone • Auto-unfreeze outside 200m</p>
+
+    <div class="grid2">
+      <div class="slot-box">
+        <div class="slot-head">
+          <span>MOBILE SLOTS</span>
+          <span id="mobileCount">0/5</span>
+        </div>
+        <div class="add-row">
+          <input id="mobileInput" type="text" placeholder="Add mobile" />
+          <button id="addMobileBtn" class="add-btn" type="button">+</button>
+        </div>
+        <div id="mobileChips" class="chips"></div>
+      </div>
+
+      <div class="slot-box">
+        <div class="slot-head">
+          <span>EMAIL / ID SLOTS</span>
+          <span id="emailCount">0/5</span>
+        </div>
+        <div class="add-row">
+          <input id="emailInput" type="email" placeholder="Add email or ID" />
+          <button id="addEmailBtn" class="add-btn" type="button">+</button>
+        </div>
+        <div id="emailChips" class="chips"></div>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="row" style="margin-bottom:10px;">
+        <span style="font-size:13px;font-weight:600;">Incoming Check (Test Input)</span>
+      </div>
+      <div class="grid2">
+        <input id="checkMobile" type="text" placeholder="Detected Mobile" />
+        <input id="checkEmail" type="email" placeholder="Detected Email / ID" />
+      </div>
+
+      <div class="row" style="margin-top:12px;">
+        <span>Distance: <strong id="distText">250m</strong> (Limit: 200m)</span>
+        <span id="stateBadge" class="badge off">SYSTEM OFF</span>
+      </div>
+      <input id="distSlider" type="range" min="0" max="400" value="250" />
+      <p id="statusMsg" style="margin:8px 0 0;font-size:12px;color:#cbd5e1;">
+        System OFF hai. Start karne ke liye upar ON button dabayein.
+      </p>
+    </div>
+
+    <button id="resetBtn" class="reset-btn" type="button">Clear All Slots &amp; Reset</button>
+    <div class="log" id="logBox">Ready (0/5 Mobile, 0/5 Email/ID).</div>
+  </div>
+
+  <script>
+    const MAX_SLOTS = 5;
+    const ZONE_LIMIT = 200;
+
+    let systemOn = false;
+    let isFrozen = false;
+    let mobiles = [];
+    let emails = [];
+
+    const powerBtn = document.getElementById("powerBtn");
+    const mobileInput = document.getElementById("mobileInput");
+    const emailInput = document.getElementById("emailInput");
+    const addMobileBtn = document.getElementById("addMobileBtn");
+    const addEmailBtn = document.getElementById("addEmailBtn");
+    const mobileCount = document.getElementById("mobileCount");
+    const emailCount = document.getElementById("emailCount");
+    const mobileChips = document.getElementById("mobileChips");
+    const emailChips = document.getElementById("emailChips");
+    const checkMobile = document.getElementById("checkMobile");
+    const checkEmail = document.getElementById("checkEmail");
+    const distSlider = document.getElementById("distSlider");
+    const distText = document.getElementById("distText");
+    const stateBadge = document.getElementById("stateBadge");
+    const statusMsg = document.getElementById("statusMsg");
+    const logBox = document.getElementById("logBox");
+    const resetBtn = document.getElementById("resetBtn");
+
+    const norm = v => v.trim().toLowerCase();
+
+    function addLog(msg) {
+      const time = new Date().toLocaleTimeString();
+      logBox.innerHTML = `<div>[${time}] ${msg}</div>` + logBox.innerHTML;
+    }
+
+    function renderChips() {
+      mobileCount.textContent = `${mobiles.length}/${MAX_SLOTS}`;
+      emailCount.textContent = `${emails.length}/${MAX_SLOTS}`;
+      addMobileBtn.disabled = mobiles.length >= MAX_SLOTS;
+      addEmailBtn.disabled = emails.length >= MAX_SLOTS;
+
+      mobileChips.innerHTML = mobiles.map((m, i) =>
+        `<span class="chip">${m}<button type="button" onclick="removeMobile(${i})">×</button></span>`
+      ).join("");
+
+      emailChips.innerHTML = emails.map((e, i) =>
+        `<span class="chip">${e}<button type="button" onclick="removeEmail(${i})">×</button></span>`
+      ).join("");
+    }
+
+    window.removeMobile = (i) => {
+      mobiles.splice(i, 1);
+      renderChips();
+      evaluate();
+    };
+
+    window.removeEmail = (i) => {
+      emails.splice(i, 1);
+      renderChips();
+      evaluate();
+    };
+
+    function addTarget(list, inputEl, label) {
+      if (list.length >= MAX_SLOTS) {
+        addLog(`${label} limit 5/5 full hai.`);
+        return;
+      }
+      const val = norm(inputEl.value);
+      if (!val || list.includes(val)) return;
+      list.push(val);
+      inputEl.value = "";
+      addLog(`Added ${label}: ${val} (${list.length}/${MAX_SLOTS})`);
+      renderChips();
+      evaluate();
+    }
+
+    function evaluate() {
+      const dist = Number(distSlider.value);
+      distText.textContent = `${dist}m`;
+
+      if (!systemOn) {
+        if (isFrozen) {
+          isFrozen = false;
+          addLog("System OFF -> Auto-unfrozen.");
+        }
+        stateBadge.textContent = "SYSTEM OFF";
+        stateBadge.className = "badge off";
+        statusMsg.textContent = "System OFF hai. Start karne ke liye upar ON button dabayein.";
+        return;
+      }
+
+      const cMob = norm(checkMobile.value);
+      const cEm = norm(checkEmail.value);
+      const matched = (cMob && mobiles.includes(cMob)) || (cEm && emails.includes(cEm));
+
+      if (!matched) {
+        if (isFrozen) {
+          isFrozen = false;
+          addLog("Target mismatch -> Auto-unfrozen.");
+        }
+        stateBadge.textContent = "IGNORED (NO MATCH)";
+        stateBadge.className = "badge ignore";
+        statusMsg.textContent = "Sirf saved 5/5 Mobile/Email-ID slots par hi react karega.";
+        return;
+      }
+
+      if (dist <= ZONE_LIMIT) {
+        if (!isFrozen) {
+          isFrozen = true;
+          addLog(`FROZEN inside 200m (${dist}m) for ${cEm || cMob}.`);
+        }
+        stateBadge.textContent = "FROZEN (200m)";
+        stateBadge.className = "badge frozen";
+        statusMsg.textContent = `Matched target inside 200m (${dist}m). Bahar jaate hi auto-unfreeze hoga.`;
+      } else {
+        if (isFrozen) {
+          isFrozen = false;
+          addLog(`AUTO-UNFROZEN outside 200m (${dist}m).`);
+        }
+        stateBadge.textContent = "UNFROZEN";
+        stateBadge.className = "badge free";
+        statusMsg.textContent = `Matched target, lekin 200m se bahar hai (${dist}m).`;
+      }
+    }
+
+    powerBtn.addEventListener("click", () => {
+      systemOn = !systemOn;
+      powerBtn.textContent = systemOn ? "SYSTEM: ON" : "SYSTEM: OFF";
+      powerBtn.className = systemOn ? "power-btn power-on" : "power-btn power-off";
+      addLog(systemOn ? "System ON." : "System OFF.");
+      evaluate();
+    });
+
+    addMobileBtn.addEventListener("click", () => addTarget(mobiles, mobileInput, "Mobile"));
+    addEmailBtn.addEventListener("click", () => addTarget(emails, emailInput, "Email/ID"));
+    [checkMobile, checkEmail, distSlider].forEach(el => el.addEventListener("input", evaluate));
+
+    resetBtn.addEventListener("click", () => {
+      mobiles = [];
+      emails = [];
+      systemOn = false;
+      isFrozen = false;
+      powerBtn.textContent = "SYSTEM: OFF";
+      powerBtn.className = "power-btn power-off";
+      checkMobile.value = "";
+      checkEmail.value = "";
+      distSlider.value = "250";
+      renderChips();
+      addLog("All 5/5 slots cleared & reset.");
+      evaluate();
+    });
+
+    renderChips();
+    evaluate();
+  </script>
+</body>
+</html>
